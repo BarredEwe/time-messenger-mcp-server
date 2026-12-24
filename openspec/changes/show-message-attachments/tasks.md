@@ -5,4 +5,4 @@
 
 ## 2. Release
 - [x] 2.1 Verify read-only attachment discovery and download on Time
-- [ ] 2.2 Publish a minor release and verify the npm package
+- [x] 2.2 Publish a minor release and verify the npm package
