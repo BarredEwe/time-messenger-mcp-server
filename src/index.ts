@@ -10,6 +10,7 @@ import {
 } from '@modelcontextprotocol/sdk/types.js';
 import { TimeClient } from './client/time-client.js';
 import { loadSavedAuth, saveAuth } from './client/auth-store.js';
+import { readFileTool } from './tools/files.js';
 import { messageTools } from './tools/messages.js';
 import { reactionTools } from './tools/reactions.js';
 import { threadTools } from './tools/threads.js';
@@ -21,7 +22,7 @@ import { authTools } from './tools/auth.js';
 import type { MfaLoginResult } from './tools/auth.js';
 
 // eslint-disable-next-line @typescript-eslint/no-explicit-any
-const allTools: any[] = [...authTools, ...messageTools, ...reactionTools, ...threadTools, ...channelTools, ...channelCategoryTools, ...teamTools, ...userTools];
+const allTools: any[] = [...authTools, ...messageTools, readFileTool, ...reactionTools, ...threadTools, ...channelTools, ...channelCategoryTools, ...teamTools, ...userTools];
 
 class TimeMcpServer {
   private server: Server;

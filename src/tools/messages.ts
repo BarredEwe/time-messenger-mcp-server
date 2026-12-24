@@ -1,3 +1,4 @@
+import { formatPostBody } from './attachments.js';
 import { z } from 'zod';
 import type { TimeClient } from '../client/time-client.js';
 import type { Post, PostList } from '../types/time-api.js';
@@ -287,7 +288,7 @@ export function formatPostList(
   const lines = posts.map((post) => {
     const date = new Date(post.create_at).toLocaleString();
     const isReply = post.root_id ? ' (reply)' : '';
-    return `[${date}]${isReply} ${formatAuthor(post, authors)}\n${post.message}\n${formatIds(post)}\n---`;
+    return `[${date}]${isReply} ${formatAuthor(post, authors)}\n${formatPostBody(post)}\n${formatIds(post)}\n---`;
   });
 
   return lines.join('\n\n');
@@ -312,7 +313,7 @@ export function formatChannelThreadRoots(
 
   const lines = roots.map((post) => {
     const date = new Date(post.create_at).toLocaleString();
-    return `[${date}] ${formatAuthor(post, authors)}\n${post.message}\nPost ID: ${post.id}`;
+    return `[${date}] ${formatAuthor(post, authors)}\n${formatPostBody(post)}\nPost ID: ${post.id}`;
   });
 
   const parts: string[] = [];
@@ -348,7 +349,7 @@ export function formatSearchResult(
 
   const lines = posts.map((post) => {
     const date = new Date(post.create_at).toLocaleString();
-    return `[${date}] Channel: ${post.channel_id} ${formatAuthor(post, authors)}\n${post.message}\n${formatIds(post)}\n---`;
+    return `[${date}] Channel: ${post.channel_id} ${formatAuthor(post, authors)}\n${formatPostBody(post)}\n${formatIds(post)}\n---`;
   });
 
   return `Found ${posts.length} message(s):\n\n${lines.join('\n\n')}`;

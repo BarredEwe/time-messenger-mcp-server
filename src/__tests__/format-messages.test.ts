@@ -216,3 +216,18 @@ describe('formatSearchResult', () => {
     expect(result).toContain('Found 2 message(s)');
   });
 });
+
+it('includes files once and keeps card details across all message views', () => {
+  const post = makePost({
+    id: 'p', message: 'Caption', file_ids: ['a', 'b'],
+    metadata: { files: [{ id: 'a', name: 'photo.png', size: 12, mime_type: 'image/png' }] },
+    props: { attachments: [{ title: 'Build', text: 'Ready', title_link: 'https://example.org',
+      fields: [{ title: 'Version', value: 42 }] }] },
+  });
+  const list: PostList = { order: ['p'], posts: { p: post }, next_post_id: '', prev_post_id: '' };
+  for (const result of [formatPostList(list), formatSearchResult(list), formatChannelThreadRoots([post])]) {
+    expect(result.match(/File ID: a/g)).toHaveLength(1);
+    for (const part of ['Caption', 'photo.png', 'image/png', '12 bytes', 'File ID: b',
+      'Build', 'Ready', 'https://example.org', 'Version: 42']) expect(result).toContain(part);
+  }
+});

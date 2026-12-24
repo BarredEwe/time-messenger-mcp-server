@@ -89,6 +89,13 @@ export type ChannelCategoryOrder = readonly string[]
 
 export type UpdateChannelCategoriesRequest = readonly ChannelCategory[]
 
+export interface FileInfo {
+  id: string
+  name: string
+  mime_type: string
+  size: number
+}
+
 export interface Post {
   id: string
   create_at: number
@@ -105,7 +112,8 @@ export interface Post {
   props: Record<string, any>
   hashtags: string
   pending_post_id: string
-  metadata: Record<string, any>
+  file_ids?: string[]
+  metadata: Record<string, any> & { files?: FileInfo[] }
 }
 
 export interface Reaction {
