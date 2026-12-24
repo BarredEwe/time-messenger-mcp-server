@@ -1,3 +1,4 @@
+import { formatPostBody } from './attachments.js';
 import { z } from 'zod';
 import type { TimeClient } from '../client/time-client.js';
 import type { Thread, ThreadsResponse } from '../types/time-api.js';
@@ -245,8 +246,8 @@ export function formatThreads(threads: Thread[]): string {
   const lines = threads.map((thread) => {
     const date = new Date(thread.last_reply_at).toLocaleString();
     const replies = thread.reply_count || 0;
-    const preview = thread.post?.message?.substring(0, 100) || 'No content';
-    return `[${date}] ${replies} replies\n${preview}...\nThread ID: ${thread.id}`;
+    const preview = (thread.post && formatPostBody(thread.post, 100)) || 'No content';
+    return `[${date}] ${replies} replies\n${preview}\nThread ID: ${thread.id}`;
   });
 
   return `Found ${threads.length} thread(s):\n\n${lines.join('\n\n')}`;
@@ -262,7 +263,7 @@ export function formatThread(thread: Thread): string {
   text += `Reply count: ${thread.reply_count}\n\n`;
   
   if (thread.post) {
-    text += `Root message:\n${thread.post.message}`;
+    text += `Root message:\n${formatPostBody(thread.post)}`;
   }
 
   return text;

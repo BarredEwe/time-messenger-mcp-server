@@ -131,3 +131,12 @@ describe('formatThreads', () => {
     expect(result).toContain('...');
   });
 });
+
+it('shows file IDs in root and preview even without a caption', () => {
+  const post = makePost({ id: 'p', message: '', file_ids: ['file1'] });
+  const thread = makeThread({ id: 'p', post });
+  expect(formatThread(thread)).toContain('File ID: file1');
+  expect(formatThreads([thread])).toContain('File ID: file1');
+  post.message = 'x'.repeat(150);
+  expect(formatThreads([thread])).toContain('File ID: file1');
+});

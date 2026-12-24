@@ -6,6 +6,7 @@ import type {
   ChannelCategoryList,
   ChannelCategoryOrder,
   CreateChannelCategoryRequest,
+  FileInfo,
   Post,
   PostList,
   Reaction,
@@ -127,6 +128,14 @@ export class TimeClient {
     path: string,
     body?: unknown
   ): Promise<T> {
+    const response = await this.requestResponse(method, path, body);
+    if (response.status === 204) {
+      return {} as T;
+    }
+    return response.json() as Promise<T>;
+  }
+
+  private async requestResponse(method: string, path: string, body?: unknown): Promise<Response> {
     const url = `${this.baseUrl}/api/v4${path}`;
 
     const headers: Record<string, string> = {
@@ -169,11 +178,41 @@ export class TimeClient {
       throw error;
     }
 
-    if (response.status === 204) {
-      return {} as T;
-    }
+    return response;
+  }
 
-    return response.json() as Promise<T>;
+  async getFileInfo(fileId: string): Promise<FileInfo> {
+    return this.request<FileInfo>('GET', `/files/${enc(fileId)}/info`);
+  }
+
+  async readFile(fileId: string, limit: number): Promise<Buffer> {
+    const response = await this.requestResponse('GET', `/files/${enc(fileId)}`);
+    if (!response.body) throw new Error('Missing file body');
+    const reader = response.body.getReader();
+    const chunks: Buffer[] = [];
+    let size = 0;
+    let timedOut = false;
+    const timeout = setTimeout(() => {
+      timedOut = true;
+      void reader.cancel().catch(() => {});
+    }, requestTimeoutMs());
+    let complete = false;
+    try {
+      while (true) {
+        const { done, value } = await reader.read();
+        if (timedOut) throw new TimeApiError('File download timed out', 504);
+        if (done) {
+          complete = true;
+          return Buffer.concat(chunks, size);
+        }
+        size += value.byteLength;
+        if (size > limit) throw new Error(`File exceeds ${limit} bytes`);
+        chunks.push(Buffer.from(value));
+      }
+    } finally {
+      clearTimeout(timeout);
+      if (!complete) await reader.cancel();
+    }
   }
 
   // ========== Users ==========
